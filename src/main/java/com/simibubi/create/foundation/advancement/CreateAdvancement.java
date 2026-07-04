@@ -3,6 +3,7 @@ package com.simibubi.create.foundation.advancement;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import com.simibubi.create.Create;
@@ -94,10 +95,7 @@ public class CreateAdvancement {
 		if (parent != null)
 			mcBuilder.parent(parent.datagenResult);
 
-		if (createBuilder.func != null)
-			createBuilder.icon(createBuilder.func.apply(registries));
-
-		mcBuilder.display(createBuilder.icon, Component.translatable(titleKey()),
+		mcBuilder.display(createBuilder.resolveIcon(registries), Component.translatable(titleKey()),
 			Component.translatable(descriptionKey()).withStyle(s -> s.withColor(0xDBA213)),
 			id.equals("root") ? BACKGROUND : null, createBuilder.type.advancementType, createBuilder.type.toast,
 			createBuilder.type.announce, createBuilder.type.hide);
@@ -140,6 +138,7 @@ public class CreateAdvancement {
 		private boolean externalTrigger;
 		private int keyIndex;
 		private ItemStack icon;
+		private Supplier<ItemStack> iconSupplier;
 		private Function<Provider, ItemStack> func;
 
 		Builder special(TaskType type) {
@@ -153,7 +152,10 @@ public class CreateAdvancement {
 		}
 
 		Builder icon(ItemProviderEntry<?, ?> item) {
-			return icon(item.asStack());
+			icon = null;
+			func = null;
+			iconSupplier = item::asStack;
+			return this;
 		}
 
 		Builder icon(ItemLike item) {
@@ -162,10 +164,14 @@ public class CreateAdvancement {
 
 		Builder icon(ItemStack stack) {
 			icon = stack;
+			iconSupplier = null;
+			func = null;
 			return this;
 		}
 
 		Builder icon(Function<Provider, ItemStack> func) {
+			icon = null;
+			iconSupplier = null;
 			this.func = func;
 			return this;
 		}
@@ -185,7 +191,7 @@ public class CreateAdvancement {
 		}
 
 		Builder whenIconCollected() {
-			return externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(icon.getItem()));
+			return externalTrigger(InventoryChangeTrigger.TriggerInstance.hasItems(resolveIcon().getItem()));
 		}
 
 		Builder whenItemCollected(ItemProviderEntry<?, ?> item) {
@@ -211,6 +217,24 @@ public class CreateAdvancement {
 			externalTrigger = true;
 			keyIndex++;
 			return this;
+		}
+
+		private ItemStack resolveIcon() {
+			if (icon != null)
+				return icon;
+			if (iconSupplier != null)
+				return icon = iconSupplier.get();
+			if (func != null)
+				throw new IllegalStateException("Advancement " + id + " has a registry-dependent icon");
+			throw new IllegalStateException("Advancement " + id + " has no icon");
+		}
+
+		private ItemStack resolveIcon(Provider registries) {
+			if (icon != null)
+				return icon;
+			if (func != null)
+				return icon = func.apply(registries);
+			return resolveIcon();
 		}
 
 	}
