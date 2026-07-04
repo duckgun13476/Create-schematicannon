@@ -25,7 +25,7 @@ public class FilterItemStack {
 
 	public static FilterItemStack of(ItemStack filter) {
 		if (!filter.isComponentsPatchEmpty() && filter.getItem() instanceof FilterItem item) {
-			trimFilterComponents(filter);
+			filter = sanitizeFilterItem(filter);
 			return item.makeStackWrapper(filter);
 		}
 
@@ -40,9 +40,27 @@ public class FilterItemStack {
 		return of(ItemStack.EMPTY);
 	}
 
+	public static ItemStack sanitizeFilterItem(ItemStack filter) {
+		if (filter.isEmpty() || !(filter.getItem() instanceof FilterItem))
+			return filter.copy();
+
+		ItemStack sanitized = filter.copy();
+		trimFilterComponents(sanitized);
+		return sanitized;
+	}
+
 	private static void trimFilterComponents(ItemStack filter) {
 		filter.remove(DataComponents.ENCHANTMENTS);
 		filter.remove(DataComponents.ATTRIBUTE_MODIFIERS);
+		// Filters should not carry vanilla components that execute item use logic or store arbitrary nested stacks.
+		filter.remove(DataComponents.FOOD);
+		filter.remove(DataComponents.CONTAINER);
+		filter.remove(DataComponents.CONTAINER_LOOT);
+		filter.remove(DataComponents.BLOCK_ENTITY_DATA);
+		filter.remove(DataComponents.ENTITY_DATA);
+		filter.remove(DataComponents.BUCKET_ENTITY_DATA);
+		filter.remove(DataComponents.BUNDLE_CONTENTS);
+		filter.remove(DataComponents.CHARGED_PROJECTILES);
 	}
 
 	public boolean isEmpty() {

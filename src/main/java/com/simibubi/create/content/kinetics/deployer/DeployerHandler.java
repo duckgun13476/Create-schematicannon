@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.Nullable;
@@ -195,7 +196,7 @@ public class DeployerHandler {
 						success = true;
 				}
 				if (!success && entity instanceof Player playerEntity) {
-					if (stack.has(DataComponents.FOOD)) {
+					if (hasUnmodifiedFoodComponent(stack)) {
 						FoodProperties foodProperties = item.getFoodProperties(stack, player);
 						if (foodProperties != null && playerEntity.canEat(foodProperties.canAlwaysEat())) {
 							ItemStack copy = stack.copy();
@@ -370,6 +371,13 @@ public class DeployerHandler {
 			player.setItemInHand(hand, stack.finishUsingItem(level, player));
 
 		player.stopUsingItem();
+	}
+
+	private static boolean hasUnmodifiedFoodComponent(ItemStack stack) {
+		FoodProperties defaultFoodProperties = stack.getItem()
+			.getDefaultInstance()
+			.get(DataComponents.FOOD);
+		return defaultFoodProperties != null && Objects.equals(stack.get(DataComponents.FOOD), defaultFoodProperties);
 	}
 
 	public static boolean tryHarvestBlock(ServerPlayer player, ServerPlayerGameMode interactionManager, BlockPos pos) {

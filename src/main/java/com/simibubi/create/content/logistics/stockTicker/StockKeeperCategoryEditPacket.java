@@ -1,8 +1,11 @@
 package com.simibubi.create.content.logistics.stockTicker;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.simibubi.create.AllPackets;
+import com.simibubi.create.content.logistics.filter.FilterItem;
+import com.simibubi.create.content.logistics.filter.FilterItemStack;
 import com.simibubi.create.foundation.networking.BlockEntityConfigurationPacket;
 
 import net.minecraft.core.BlockPos;
@@ -32,7 +35,10 @@ public class StockKeeperCategoryEditPacket extends BlockEntityConfigurationPacke
 
 	@Override
 	protected void applySettings(ServerPlayer player, StockTickerBlockEntity be) {
-		be.categories = schedule;
+		be.categories = new ArrayList<>();
+		for (ItemStack stack : schedule)
+			if (stack.isEmpty() || stack.getItem() instanceof FilterItem)
+				be.categories.add(FilterItemStack.sanitizeFilterItem(stack));
 		be.notifyUpdate();
 	}
 }

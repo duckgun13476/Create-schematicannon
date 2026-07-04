@@ -183,6 +183,7 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
 		receivedPayments.deserializeNBT(registries, tag.getCompound("ReceivedPayments"));
 		categories = NBTHelper.readItemList(tag.getList("Categories", Tag.TAG_COMPOUND), registries);
 		categories.removeIf(stack -> !stack.isEmpty() && !(stack.getItem() instanceof FilterItem));
+		categories.replaceAll(FilterItemStack::sanitizeFilterItem);
 		hiddenCategoriesByPlayer.clear();
 
 		NBTHelper.iterateCompoundList(tag.getList("HiddenCategories", Tag.TAG_COMPOUND),

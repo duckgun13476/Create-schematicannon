@@ -2,6 +2,7 @@ package com.simibubi.create.content.logistics.stockTicker;
 
 import com.simibubi.create.AllPackets;
 import com.simibubi.create.content.logistics.filter.FilterItem;
+import com.simibubi.create.content.logistics.filter.FilterItemStack;
 import com.simibubi.create.foundation.networking.BlockEntityConfigurationPacket;
 
 import net.minecraft.core.BlockPos;
@@ -33,7 +34,7 @@ public class StockKeeperCategoryRefundPacket extends BlockEntityConfigurationPac
 	protected void applySettings(ServerPlayer player, StockTickerBlockEntity be) {
 		if (!filter.isEmpty() && filter.getItem() instanceof FilterItem)
 			player.getInventory()
-				.placeItemBackInInventory(filter);
+				.placeItemBackInInventory(FilterItemStack.sanitizeFilterItem(filter));
 	}
 
 }
